@@ -184,6 +184,68 @@ describe("ThemeProvider", () => {
     expect(getRoot().getAttribute(DATA_THEME_ATTRIBUTE)).toBe("light");
   });
 
+  it.each(["light", "dark"] as const)(
+    "toggles away from and back to the %s system theme",
+    async (systemTheme) => {
+      systemPreference.prefersDark = systemTheme === "dark";
+      const oppositeTheme = systemTheme === "dark" ? "light" : "dark";
+      const { result } = await renderUseTheme();
+
+      await updateExternalStore(() => result.current.toggleTheme());
+
+      expect(result.current.preferredTheme).toBe(oppositeTheme);
+      expect(result.current.resolvedTheme).toBe(oppositeTheme);
+      expect(getStoredTheme()).toBe(oppositeTheme);
+      expect(getRoot().getAttribute(DATA_THEME_ATTRIBUTE)).toBe(oppositeTheme);
+
+      await updateExternalStore(() => result.current.toggleTheme());
+
+      expect(result.current.preferredTheme).toBe("auto");
+      expect(result.current.resolvedTheme).toBe(systemTheme);
+      expect(getStoredTheme()).toBe("auto");
+      expect(getRoot().hasAttribute(DATA_THEME_ATTRIBUTE)).toBe(false);
+    },
+  );
+
+  it("preserves an override when the system changes and evaluates the next toggle against the current system theme", async () => {
+    const { result } = await renderUseTheme();
+
+    await updateExternalStore(() => result.current.toggleTheme());
+    await setMockSystemPrefersDark(true);
+
+    expect(result.current.preferredTheme).toBe("dark");
+    expect(getStoredTheme()).toBe("dark");
+
+    await setMockSystemPrefersDark(false);
+
+    expect(result.current.preferredTheme).toBe("dark");
+    expect(result.current.resolvedTheme).toBe("dark");
+
+    await setMockSystemPrefersDark(true);
+    await updateExternalStore(() => result.current.toggleTheme());
+
+    expect(result.current.preferredTheme).toBe("light");
+    expect(result.current.resolvedTheme).toBe("light");
+    expect(getStoredTheme()).toBe("light");
+
+    await updateExternalStore(() => result.current.toggleTheme());
+
+    expect(result.current.preferredTheme).toBe("auto");
+    expect(result.current.resolvedTheme).toBe("dark");
+  });
+
+  it("uses the latest theme for consecutive toggles before a render", async () => {
+    const { result } = await renderUseTheme();
+
+    await updateExternalStore(() => {
+      result.current.toggleTheme();
+      result.current.toggleTheme();
+    });
+
+    expect(result.current.preferredTheme).toBe("auto");
+    expect(result.current.resolvedTheme).toBe("light");
+  });
+
   it("reapplies stored explicit preferences on mount", async () => {
     await updateExternalStore(() => {
       setStoredTheme("dark");

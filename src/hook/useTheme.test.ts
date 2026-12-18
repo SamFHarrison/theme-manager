@@ -52,7 +52,10 @@ describe("useTheme", () => {
       "useTheme() is being used outside a ThemeProvider. It will return static 'light' theme values, but no theme will be applied to the root element.",
     );
 
-    act(() => result.current.setTheme("dark"));
+    act(() => {
+      result.current.setTheme("dark");
+      result.current.toggleTheme();
+    });
 
     expect(result.current.preferredTheme).toBe("light");
     expect(result.current.resolvedTheme).toBe("light");
@@ -75,6 +78,7 @@ describe("useTheme", () => {
       expect(result.current.preferredTheme).toBe("auto");
       expect(result.current.resolvedTheme).toBe("light");
       expect(result.current.setTheme).toEqual(expect.any(Function));
+      expect(result.current.toggleTheme).toEqual(expect.any(Function));
     });
   });
 });

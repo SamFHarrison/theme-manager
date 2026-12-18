@@ -35,4 +35,7 @@ export type UseThemeReturn = {
 
   /** Saves and applies a new theme preference. */
   setTheme: (theme: ThemePreference) => void;
+
+  /** Switches the visual theme, restoring auto when it matches the system. */
+  toggleTheme: () => void;
 };

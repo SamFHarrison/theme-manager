@@ -18,6 +18,8 @@ import {
 } from "../types";
 import {
   applyTheme,
+  getPreferredBrowserTheme,
+  getPreferredTheme,
   getSnapshot,
   normalizeThemeConfig,
   safelySetStoredTheme,
@@ -116,13 +118,23 @@ export function ThemeProvider({ children, config }: ThemeProviderProps) {
     [normalizedConfig],
   );
 
+  const toggleTheme = useCallback(() => {
+    const preferredTheme = getPreferredTheme(normalizedConfig);
+    const systemTheme = getPreferredBrowserTheme();
+    const currentTheme = preferredTheme === "auto" ? systemTheme : preferredTheme;
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+    setTheme(nextTheme === systemTheme ? "auto" : nextTheme);
+  }, [normalizedConfig, setTheme]);
+
   const themeState = useMemo<UseThemeReturn>(
     () => ({
       preferredTheme,
       resolvedTheme,
       setTheme,
+      toggleTheme,
     }),
-    [preferredTheme, resolvedTheme, setTheme],
+    [preferredTheme, resolvedTheme, setTheme, toggleTheme],
   );
 
   return (

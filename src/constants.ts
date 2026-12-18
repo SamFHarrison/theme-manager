@@ -27,4 +27,5 @@ export const FALLBACK_THEME_STATE: UseThemeReturn = {
   preferredTheme: "light",
   resolvedTheme: "light",
   setTheme: () => {},
+  toggleTheme: () => {},
 };
